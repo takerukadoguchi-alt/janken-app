@@ -25,7 +25,7 @@
 
 ## ③アプリのデプロイURL
 
-<!-- TODO: GitHub Pages で公開後、ここにURLを貼る -->
+https://takerukadoguchi-alt.github.io/janken-app/
 
 ## ④アプリのログイン用IDまたはPassword（ある場合）
 
