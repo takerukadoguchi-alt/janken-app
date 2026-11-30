@@ -10,10 +10,11 @@ $(function () {
     // -----------------------------------------------
     // 手を「番号」で管理する。0=グー、1=チョキ、2=パー
     // この順番（グー → チョキ → パー）が、あとの勝敗判定でとても大事！
+    // yomi は、読み上げのときに使うひらがな。
     var hands = [
-        { name: 'グー', emoji: '✊' },   // 0番
-        { name: 'チョキ', emoji: '✌️' }, // 1番
-        { name: 'パー', emoji: '🖐' }    // 2番
+        { name: 'グー', emoji: '✊', yomi: 'ぐー' },     // 0番
+        { name: 'チョキ', emoji: '✌️', yomi: 'ちょき' }, // 1番
+        { name: 'パー', emoji: '🖐', yomi: 'ぱー' }      // 2番
     ];
 
     // 戦績を数えておく箱（最初は全部0）
@@ -52,6 +53,8 @@ $(function () {
         $('#judgment').text('じゃんけん…').removeClass('win lose draw');
         $('.hands').addClass('disabled'); // ボタンを押せない見た目にする
 
+        speak('じゃんけん'); // 🔊 掛け声
+
         // setTimeout(関数, ミリ秒) … 指定した時間だけ待ってから実行する
         setTimeout(function () {
 
@@ -60,14 +63,21 @@ $(function () {
             $('#my_hand').text(hands[myNumber].emoji).addClass('pop');
             $('#pc_hand').text(hands[pcNumber].emoji).addClass('pop');
 
-            // 勝敗を判定して画面に出す
-            showResult(myNumber, pcNumber);
+            speak(hands[myNumber].yomi); // 🔊 自分の手を発音「ぐー」など
 
-            // ボタンをまた押せる状態に戻す
-            $('.hands').removeClass('disabled');
-            isPlaying = false;
+            // 勝敗を判定して画面に出す。結果（'win' / 'lose' / 'draw'）が返ってくる
+            var result = showResult(myNumber, pcNumber);
 
-        }, 700); // 0.7秒（700ミリ秒）待つ
+            // 🔊 効果音は、掛け声と重ならないように少し遅らせて鳴らす
+            setTimeout(function () {
+                playSound(result);
+
+                // ボタンをまた押せる状態に戻す
+                $('.hands').removeClass('disabled');
+                isPlaying = false;
+            }, 500);
+
+        }, 900); // 0.9秒（900ミリ秒）待つ
     });
 
 
@@ -76,8 +86,11 @@ $(function () {
     // -----------------------------------------------
     function showResult(myNumber, pcNumber) {
 
+        var result; // 判定結果をこの箱に入れて、最後に返す
+
         if (myNumber === pcNumber) {
             // 同じ番号＝同じ手なので「あいこ」
+            result = 'draw';
             drawCount = drawCount + 1;
             $('#judgment').text('あいこ 🤝').removeClass('win lose').addClass('draw');
 
@@ -88,17 +101,21 @@ $(function () {
             //   グー(0) の次は チョキ(1) → 相手がチョキなら勝ち ◯
             //   チョキ(1) の次は パー(2)  → 相手がパーなら勝ち ◯
             //   パー(2) の次は 2+1=3 だが、% 3（3で割った余り）で 0 に戻る → 相手がグーなら勝ち ◯
+            result = 'win';
             winCount = winCount + 1;
             $('#judgment').text('勝ち！ 🎉').removeClass('lose draw').addClass('win');
 
         } else {
             // 上のどちらでもなければ負け
+            result = 'lose';
             loseCount = loseCount + 1;
             $('#judgment').text('負け… 😢').removeClass('win draw').addClass('lose');
         }
 
         // 戦績の数字を画面に反映する
         updateScore();
+
+        return result; // 呼び出し元に結果を渡す（効果音を選ぶのに使う）
     }
 
 
@@ -126,5 +143,80 @@ $(function () {
         $('#pc_hand').text('❓').removeClass('pop');
         $('#judgment').text('手を選んでね').removeClass('win lose draw');
     });
+
+
+    // -----------------------------------------------
+    // 6. 🔊 掛け声（ブラウザの読み上げ機能を使う）
+    // -----------------------------------------------
+    // speechSynthesis … ブラウザに最初から入っている「文字を読み上げる機能」。
+    // 音声ファイルを用意しなくても、文字を渡すだけでしゃべってくれる。
+    function speak(text) {
+
+        // 対応していないブラウザでは何もしない（エラーで止まらないようにする）
+        if (!window.speechSynthesis) {
+            return;
+        }
+
+        window.speechSynthesis.cancel(); // 前の声が残っていたら止める
+
+        var voice = new SpeechSynthesisUtterance(text); // しゃべらせる内容を作る
+        voice.lang = 'ja-JP'; // 日本語で読む
+        voice.rate = 1.3;     // 話す速さ（1が標準。大きいほど速い）
+        voice.pitch = 1.2;    // 声の高さ（1が標準）
+
+        window.speechSynthesis.speak(voice); // しゃべる！
+    }
+
+
+    // -----------------------------------------------
+    // 7. 🔊 効果音（その場で電子音を作って鳴らす）
+    // -----------------------------------------------
+    // Web Audio API を使うと、音声ファイルなしで「ピッ」という音を作れる。
+    var audioCtx = null; // 音を作る機械。最初はまだ作らない
+
+    function playSound(result) {
+
+        // 鳴らす音の高さ（Hz）を、結果によって変える
+        var notes;
+        if (result === 'win') {
+            notes = [523, 659, 784];  // ド→ミ→ソ と上がる（明るい音）
+        } else if (result === 'lose') {
+            notes = [392, 330, 262];  // ソ→ミ→ド と下がる（残念な音）
+        } else {
+            notes = [440, 440];       // 同じ高さで2回（ピッピッ）
+        }
+
+        // 音の機械を用意する（1回だけ作って、あとは使い回す）
+        if (audioCtx === null) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        // notes の中身を1つずつ順番に鳴らしていく
+        for (var i = 0; i < notes.length; i++) {
+            playNote(notes[i], i * 0.13); // 0.13秒ずつ ずらして鳴らす
+        }
+    }
+
+    // 「指定した高さの音を、指定した時間に、短く鳴らす」関数
+    function playNote(frequency, delay) {
+
+        var osc = audioCtx.createOscillator(); // 音を出す部品
+        var gain = audioCtx.createGain();      // 音量を調整する部品
+
+        osc.type = 'triangle';        // 音の種類（やわらかい音）
+        osc.frequency.value = frequency; // 音の高さ
+
+        var start = audioCtx.currentTime + delay; // 鳴らし始める時刻
+
+        // 音量を 0.3 → 0 へ下げて、「ポーン」と自然に消えるようにする
+        gain.gain.setValueAtTime(0.3, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
+
+        osc.connect(gain);              // 音 → 音量調整 へつなぐ
+        gain.connect(audioCtx.destination); // 音量調整 → スピーカー へつなぐ
+
+        osc.start(start);       // 鳴らし始める
+        osc.stop(start + 0.3);  // 0.3秒後に止める
+    }
 
 });
