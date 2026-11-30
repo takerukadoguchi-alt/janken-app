@@ -53,7 +53,7 @@ $(function () {
         $('#judgment').text('じゃんけん…').removeClass('win lose draw');
         $('.hands').addClass('disabled'); // ボタンを押せない見た目にする
 
-        speak('じゃんけん'); // 🔊 掛け声
+        speakJanken(); // 🔊 掛け声「じゃん↑ けん↑」
 
         // setTimeout(関数, ミリ秒) … 指定した時間だけ待ってから実行する
         setTimeout(function () {
@@ -63,7 +63,8 @@ $(function () {
             $('#my_hand').text(hands[myNumber].emoji).addClass('pop');
             $('#pc_hand').text(hands[pcNumber].emoji).addClass('pop');
 
-            speak(hands[myNumber].yomi); // 🔊 自分の手を発音「ぐー」など
+            stopVoice(); // 掛け声が残っていたら止める
+            speak(hands[myNumber].yomi, 1.3); // 🔊 自分の手を発音「ぐー」など
 
             // 勝敗を判定して画面に出す。結果（'win' / 'lose' / 'draw'）が返ってくる
             var result = showResult(myNumber, pcNumber);
@@ -77,7 +78,7 @@ $(function () {
                 isPlaying = false;
             }, 500);
 
-        }, 900); // 0.9秒（900ミリ秒）待つ
+        }, 1000); // 1.0秒（1000ミリ秒）待つ ※掛け声が2語になったので少し長め
     });
 
 
@@ -146,27 +147,44 @@ $(function () {
 
 
     // -----------------------------------------------
-    // 6. 🔊 掛け声（ブラウザの読み上げ機能を使う）
+    // 6. 🔊 掛け声・読み上げ（ブラウザの読み上げ機能を使う）
     // -----------------------------------------------
     // speechSynthesis … ブラウザに最初から入っている「文字を読み上げる機能」。
     // 音声ファイルを用意しなくても、文字を渡すだけでしゃべってくれる。
-    function speak(text) {
 
+    // 今しゃべっている声を止める
+    function stopVoice() {
         // 対応していないブラウザでは何もしない（エラーで止まらないようにする）
         if (!window.speechSynthesis) {
             return;
         }
+        window.speechSynthesis.cancel();
+    }
 
-        window.speechSynthesis.cancel(); // 前の声が残っていたら止める
+    // 文字をしゃべらせる。pitch で声の高さを変えられる
+    function speak(text, pitch) {
+
+        if (!window.speechSynthesis) {
+            return;
+        }
 
         var voice = new SpeechSynthesisUtterance(text); // しゃべらせる内容を作る
         voice.lang = 'ja-JP'; // 日本語で読む
-        voice.rate = 1.3;     // 話す速さ（1が標準。大きいほど速い）
-        voice.pitch = 1.2;    // 声の高さ（1が標準）
+        voice.rate = 1.4;     // 話す速さ（1が標準。大きいほど速い）
+        voice.pitch = pitch;  // 声の高さ（1が標準。大きいほど高い）
 
         window.speechSynthesis.speak(voice); // しゃべる！
     }
 
+    // 掛け声「じゃん↑ けん↑」
+    // 1回の発声では音の上げ下げができないので、2つに分けてしゃべらせている。
+    //   ・文のおわりに「？」をつける → 語尾が上がる言い方（疑問文の読み方）になる
+    //   ・2つ目の pitch を高くする   → 「じゃん」より「けん」が高くなり、階段状に上がる
+    function speakJanken() {
+        stopVoice();           // 前の声が残っていたら止める
+        speak('じゃん？', 1.2); // 1回目（上がる）
+        speak('けん？', 1.7);   // 2回目（さらに高く上がる）
+    }
 
     // -----------------------------------------------
     // 7. 🔊 効果音（その場で電子音を作って鳴らす）
