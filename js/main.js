@@ -25,6 +25,20 @@ $(function () {
     // 勝負中かどうかの目印。true のあいだは連打できないようにする
     var isPlaying = false;
 
+    // 前回の勝負があいこだったか。true なら次の掛け声は「あいこでしょ」になる
+    var lastWasDraw = false;
+
+    // 掛け声の音声ファイルを、ページを開いた時点で読み込んでおく
+    var callJanken = new Audio('sound/janken.wav'); // 「じゃんけん、ぽん！」
+    var callAiko = new Audio('sound/aiko.wav');     // 「あいこで、しょ！」
+    callJanken.preload = 'auto';
+    callAiko.preload = 'auto';
+
+    // 掛け声の中で「ぽん！」「しょ！」と言いはじめる瞬間（ミリ秒）。
+    // 音声の波形を調べて測った値。このタイミングで手を出すと、声とぴったり合う。
+    var JANKEN_TIMING = 1440; // じゃん(120ms) けん(810ms)  ぽん(1440ms)
+    var AIKO_TIMING = 1170;   // あいこ(120ms) で(780ms)   しょ(1170ms)
+
 
     // -----------------------------------------------
     // 2. ボタンがクリックされたときの処理
@@ -47,38 +61,55 @@ $(function () {
         // ×3 して Math.floor（小数点以下を切り捨て）すると 0・1・2 のどれかになる
         var pcNumber = Math.floor(Math.random() * 3);
 
-        // ---- 演出：まず「じゃんけん…」と出して、少し待ってから結果を出す ----
+        // ---- 演出：掛け声を鳴らし、「ぽん！」の瞬間に手を出す ----
         $('#my_hand').text('✊').removeClass('pop');
         $('#pc_hand').text('✊').removeClass('pop');
-        $('#judgment').text('じゃんけん…').removeClass('win lose draw');
         $('.hands').addClass('disabled'); // ボタンを押せない見た目にする
 
-        speakJanken(); // 🔊 掛け声「じゃん↑ けん↑」
+        // 前回があいこだったときだけ「あいこでしょ」、それ以外は「じゃんけんぽん」
+        var call, timing;
+        if (lastWasDraw) {
+            call = callAiko;
+            timing = AIKO_TIMING;
+            $('#judgment').text('あいこで…').removeClass('win lose draw');
+        } else {
+            call = callJanken;
+            timing = JANKEN_TIMING;
+            $('#judgment').text('じゃんけん…').removeClass('win lose draw');
+        }
+
+        playCall(call); // 🔊 掛け声を鳴らす
 
         // setTimeout(関数, ミリ秒) … 指定した時間だけ待ってから実行する
         setTimeout(function () {
 
-            // 画面に手の絵文字を表示する
+            // 「ぽん！」「しょ！」と同時に、画面に手の絵文字を表示する
             // .text() で文字を入れ替え、.addClass('pop') でアニメーションさせる
             $('#my_hand').text(hands[myNumber].emoji).addClass('pop');
             $('#pc_hand').text(hands[pcNumber].emoji).addClass('pop');
 
-            stopVoice(); // 掛け声が残っていたら止める
-            speak(hands[myNumber].yomi, 1.3); // 🔊 自分の手を発音「ぐー」など
-
             // 勝敗を判定して画面に出す。結果（'win' / 'lose' / 'draw'）が返ってくる
             var result = showResult(myNumber, pcNumber);
 
-            // 🔊 効果音は、掛け声と重ならないように少し遅らせて鳴らす
+            // 次の掛け声を決めるために、あいこだったかどうかを覚えておく
+            lastWasDraw = (result === 'draw');
+
+            // 🔊 自分の手を読み上げる（「ぽん！」と重ならないよう少し待つ）
+            setTimeout(function () {
+                stopVoice();
+                speak(hands[myNumber].yomi, 1.3);
+            }, 300);
+
+            // 🔊 効果音は、読み上げのあとに鳴らす
             setTimeout(function () {
                 playSound(result);
 
                 // ボタンをまた押せる状態に戻す
                 $('.hands').removeClass('disabled');
                 isPlaying = false;
-            }, 500);
+            }, 750);
 
-        }, 1000); // 1.0秒（1000ミリ秒）待つ ※掛け声が2語になったので少し長め
+        }, timing);
     });
 
 
@@ -137,6 +168,7 @@ $(function () {
         winCount = 0;
         loseCount = 0;
         drawCount = 0;
+        lastWasDraw = false; // 掛け声も「じゃんけんぽん」に戻す
         updateScore();
 
         // 表示も最初の状態に戻す
@@ -147,7 +179,25 @@ $(function () {
 
 
     // -----------------------------------------------
-    // 6. 🔊 掛け声・読み上げ（ブラウザの読み上げ機能を使う）
+    // 6. 🔊 掛け声（音声ファイルを鳴らす）
+    // -----------------------------------------------
+    // new Audio('ファイルの場所') で音声ファイルを読み込み、play() で鳴らす。
+    function playCall(audio) {
+
+        audio.pause();
+        audio.currentTime = 0; // 頭から鳴らす（連続で鳴らすときに必要）
+
+        var playing = audio.play();
+
+        // 音を鳴らせない環境でもエラーで止まらないようにする
+        if (playing) {
+            playing.catch(function () { });
+        }
+    }
+
+
+    // -----------------------------------------------
+    // 7. 🔊 手の読み上げ（ブラウザの読み上げ機能を使う）
     // -----------------------------------------------
     // speechSynthesis … ブラウザに最初から入っている「文字を読み上げる機能」。
     // 音声ファイルを用意しなくても、文字を渡すだけでしゃべってくれる。
@@ -176,20 +226,9 @@ $(function () {
         window.speechSynthesis.speak(voice); // しゃべる！
     }
 
-    // 掛け声「じゃん↓ けん↑」
-    // 1回の発声では音の上げ下げができないので、2つに分けてしゃべらせている。
-    // 文のおわりの記号で、しゃべり方が変わるのを利用している。
-    //   ・「。」をつける → 語尾が下がる言い方（言い切りの読み方）になる
-    //   ・「？」をつける → 語尾が上がる言い方（疑問文の読み方）になる
-    // さらに pitch（声の高さ）を 低い→高い にして、下がったあと上がる形をはっきりさせる。
-    function speakJanken() {
-        stopVoice();           // 前の声が残っていたら止める
-        speak('じゃん。', 1.0); // 1回目（下がる）
-        speak('けん？', 1.6);   // 2回目（上がる）
-    }
 
     // -----------------------------------------------
-    // 7. 🔊 効果音（その場で電子音を作って鳴らす）
+    // 8. 🔊 効果音（その場で電子音を作って鳴らす）
     // -----------------------------------------------
     // Web Audio API を使うと、音声ファイルなしで「ピッ」という音を作れる。
     var audioCtx = null; // 音を作る機械。最初はまだ作らない
