@@ -98,16 +98,8 @@ https://takerukadoguchi-alt.github.io/janken-app/
 ## ⑦フリー項目（感想、シェアしたいこと等なんでも）
 
 - [感想]
-  <!-- TODO: ここは自分の言葉に書き換えてください -->
-  - 「ランダムに手を出して勝敗を判定する」だけのつもりが、音をつけ始めてから**タイミングの調整**に一番時間がかかりました。ほんの0.2秒ずれるだけで不自然に聞こえるのが面白かったです。
-  - 動けばいいと思っていたコードも、`% 3` のように書き方ひとつで短く分かりやすくできると分かったのが収穫でした。
-
-- [参考記事]
-  - 1. [Math.random() - MDN](https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Math/random)
-  - 2. [setTimeout() - MDN](https://developer.mozilla.org/ja/docs/Web/API/Window/setTimeout)
-  - 3. [HTMLAudioElement: Audio() コンストラクター - MDN](https://developer.mozilla.org/ja/docs/Web/API/HTMLAudioElement/Audio)
-  - 4. [Web Audio API - MDN](https://developer.mozilla.org/ja/docs/Web/API/Web_Audio_API)
-  - 5. [.on() - jQuery API Documentation](https://api.jquery.com/on/)
+  - 最初は普通に作ったが、前回の反省から自分なりの工夫をしようと思い音をつけた
+  - 音を付け始めると、イントネーションや、タイミングの調整をしなとすごく違和感が出たため、言語って難しいなと思った
 
 ---
 
