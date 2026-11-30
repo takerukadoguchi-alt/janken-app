@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>じゃんけんアプリ</title>
+
+    <!-- CSS（見た目のファイル）を読み込む -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>じゃんけん</h1>
+        <p class="subtitle">ボタンを押して勝負！</p>
+    </header>
+
+    <main>
+
+        <!-- ▼ 対戦エリア：自分とコンピュータの手を表示する場所 -->
+        <section class="battle">
+            <div class="player">
+                <p class="label">あなた</p>
+                <p class="hand" id="my_hand">❓</p>
+            </div>
+
+            <p class="vs">VS</p>
+
+            <div class="player">
+                <p class="label">コンピュータ</p>
+                <p class="hand" id="pc_hand">❓</p>
+            </div>
+        </section>
+
+        <!-- ▼ 結果を表示する場所（最初は「手を選んでね」） -->
+        <p id="judgment" class="judgment">手を選んでね</p>
+
+        <!-- ▼ ボタン3つ。data-hand に 0=グー 1=チョキ 2=パー の番号を持たせている -->
+        <ul class="hands">
+            <li class="hand-btn" data-hand="0"><span>✊</span>グー</li>
+            <li class="hand-btn" data-hand="1"><span>✌️</span>チョキ</li>
+            <li class="hand-btn" data-hand="2"><span>🖐</span>パー</li>
+        </ul>
+
+        <!-- ▼ 戦績（何勝何敗か）を表示する場所 -->
+        <section class="score">
+            <div class="score-item"><span class="score-label">勝ち</span><span id="win_count">0</span></div>
+            <div class="score-item"><span class="score-label">負け</span><span id="lose_count">0</span></div>
+            <div class="score-item"><span class="score-label">あいこ</span><span id="draw_count">0</span></div>
+        </section>
+
+        <button id="reset_btn" class="reset">記録をリセット</button>
+
+    </main>
+
+    <footer>
+        <p>G's ACADEMY 課題 / JavaScript</p>
+    </footer>
+
+    <!-- jQuery（JavaScriptを書きやすくする道具）を先に読み込む -->
+    <script src="js/jquery-2.1.3.min.js"></script>
+    <!-- 自分で書いたJavaScript -->
+    <script src="js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,228 @@
+/* ===========================
+   全体の設定
+   =========================== */
+* {
+    box-sizing: border-box;
+    /* 幅の計算に padding を含める（レイアウトが崩れにくくなる） */
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    color: #fff;
+    /* 背景を斜めのグラデーションにする */
+    background: linear-gradient(160deg, #4158d0 0%, #c850c0 60%, #ffcc70 100%);
+    min-height: 100vh;
+    text-align: center;
+}
+
+/* ===========================
+   ヘッダー
+   =========================== */
+header {
+    padding: 28px 16px 8px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 34px;
+    letter-spacing: 0.1em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+
+.subtitle {
+    margin: 6px 0 0;
+    font-size: 14px;
+    opacity: .85;
+}
+
+/* ===========================
+   メイン（中身）
+   =========================== */
+main {
+    max-width: 480px;
+    /* スマホでも見やすいように横幅を制限 */
+    margin: 0 auto;
+    padding: 16px;
+}
+
+/* ▼ 対戦エリア（自分 VS コンピュータ） */
+.battle {
+    display: flex;
+    /* 横並びにする */
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, .15);
+    border-radius: 20px;
+    padding: 18px 10px;
+    backdrop-filter: blur(6px);
+}
+
+.player {
+    flex: 1;
+}
+
+.label {
+    margin: 0 0 6px;
+    font-size: 13px;
+    opacity: .9;
+}
+
+.hand {
+    margin: 0;
+    font-size: 56px;
+    line-height: 1.1;
+}
+
+.vs {
+    margin: 0 4px;
+    font-size: 18px;
+    font-weight: bold;
+    opacity: .8;
+}
+
+/* 手が決まった瞬間にポンッと出るアニメーション */
+.pop {
+    animation: pop .35s ease;
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(.4);
+        opacity: 0;
+    }
+
+    70% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ▼ 結果の文字 */
+.judgment {
+    margin: 18px 0;
+    font-size: 30px;
+    font-weight: bold;
+    min-height: 40px;
+    /* 文字が変わっても高さが動かないように */
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+}
+
+.judgment.win {
+    color: #fff45c;
+}
+
+.judgment.lose {
+    color: #9fd8ff;
+}
+
+.judgment.draw {
+    color: #ffffff;
+}
+
+/* ▼ ボタン3つ */
+.hands {
+    list-style: none;
+    /* 「・」を消す */
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 10px;
+}
+
+.hand-btn {
+    flex: 1;
+    /* 3つを同じ幅にする */
+    background: #fff;
+    color: #333;
+    border-radius: 16px;
+    padding: 14px 4px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    /* マウスを乗せると指マークになる */
+    box-shadow: 0 6px 0 rgba(0, 0, 0, .18);
+    transition: transform .1s, box-shadow .1s;
+    user-select: none;
+}
+
+.hand-btn span {
+    display: block;
+    /* 絵文字を上の行に */
+    font-size: 36px;
+}
+
+.hand-btn:hover {
+    transform: translateY(-2px);
+}
+
+.hand-btn:active {
+    transform: translateY(4px);
+    /* 押し込まれたように見せる */
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .18);
+}
+
+/* 勝負中はボタンを押せない見た目にする */
+.hands.disabled .hand-btn {
+    opacity: .5;
+    cursor: default;
+    transform: none;
+}
+
+/* ▼ 戦績 */
+.score {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 12px;
+}
+
+.score-item {
+    flex: 1;
+    background: rgba(255, 255, 255, .18);
+    border-radius: 14px;
+    padding: 10px 0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.score-label {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    opacity: .85;
+    margin-bottom: 2px;
+}
+
+/* ▼ リセットボタン */
+.reset {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .7);
+    color: #fff;
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.reset:hover {
+    background: rgba(255, 255, 255, .2);
+}
+
+/* ===========================
+   フッター
+   =========================== */
+footer {
+    padding: 24px 16px 32px;
+    font-size: 12px;
+    opacity: .8;
+}
+
+footer p {
+    margin: 0;
+}
