@@ -11,33 +11,33 @@ $(function () {
     // 手を「番号」で管理する。0=グー、1=チョキ、2=パー
     // この順番（グー → チョキ → パー）が、あとの勝敗判定でとても大事！
     // yomi は、読み上げのときに使うひらがな。
-    var hands = [
+    const hands = [
         { name: 'グー', emoji: '✊', yomi: 'ぐー' },     // 0番
         { name: 'チョキ', emoji: '✌️', yomi: 'ちょき' }, // 1番
         { name: 'パー', emoji: '🖐', yomi: 'ぱー' }      // 2番
     ];
 
     // 戦績を数えておく箱（最初は全部0）
-    var winCount = 0;
-    var loseCount = 0;
-    var drawCount = 0;
+    let winCount = 0;
+    let loseCount = 0;
+    let drawCount = 0;
 
     // 勝負中かどうかの目印。true のあいだは連打できないようにする
-    var isPlaying = false;
+    let isPlaying = false;
 
     // 前回の勝負があいこだったか。true なら次の掛け声は「あいこでしょ」になる
-    var lastWasDraw = false;
+    let lastWasDraw = false;
 
     // 掛け声の音声ファイルを、ページを開いた時点で読み込んでおく
-    var callJanken = new Audio('sound/janken.wav'); // 「じゃんけん、ぽん！」
-    var callAiko = new Audio('sound/aiko.wav');     // 「あいこで、しょ！」
+    const callJanken = new Audio('sound/janken.wav'); // 「じゃんけん、ぽん！」
+    const callAiko = new Audio('sound/aiko.wav');     // 「あいこで、しょ！」
     callJanken.preload = 'auto';
     callAiko.preload = 'auto';
 
     // 掛け声の中で「ぽん！」「しょ！」と言いはじめる瞬間（ミリ秒）。
     // 音声の波形を調べて測った値。このタイミングで手を出すと、声とぴったり合う。
-    var JANKEN_TIMING = 1440; // じゃん(120ms) けん(810ms)  ぽん(1440ms)
-    var AIKO_TIMING = 1170;   // あいこ(120ms) で(780ms)   しょ(1170ms)
+    const JANKEN_TIMING = 1440; // じゃん(120ms) けん(810ms)  ぽん(1440ms)
+    const AIKO_TIMING = 1170;   // あいこ(120ms) で(780ms)   しょ(1170ms)
 
 
     // -----------------------------------------------
@@ -54,12 +54,12 @@ $(function () {
 
         // $(this) は「今クリックされたボタン」のこと。
         // そのボタンの data-hand の値（0 or 1 or 2）を取り出す。
-        var myNumber = Number($(this).attr('data-hand'));
+        const myNumber = Number($(this).attr('data-hand'));
 
         // コンピュータの手をランダムに決める
         // Math.random() … 0以上1未満のランダムな小数（例 0.7312…）
         // ×3 して Math.floor（小数点以下を切り捨て）すると 0・1・2 のどれかになる
-        var pcNumber = Math.floor(Math.random() * 3);
+        const pcNumber = Math.floor(Math.random() * 3);
 
         // ---- 演出：掛け声を鳴らし、「ぽん！」の瞬間に手を出す ----
         $('#my_hand').text('✊').removeClass('pop');
@@ -67,7 +67,7 @@ $(function () {
         $('.hands').addClass('disabled'); // ボタンを押せない見た目にする
 
         // 前回があいこだったときだけ「あいこでしょ」、それ以外は「じゃんけんぽん」
-        var call, timing;
+        let call, timing;
         if (lastWasDraw) {
             call = callAiko;
             timing = AIKO_TIMING;
@@ -89,7 +89,7 @@ $(function () {
             $('#pc_hand').text(hands[pcNumber].emoji).addClass('pop');
 
             // 勝敗を判定して画面に出す。結果（'win' / 'lose' / 'draw'）が返ってくる
-            var result = showResult(myNumber, pcNumber);
+            const result = showResult(myNumber, pcNumber);
 
             // 次の掛け声を決めるために、あいこだったかどうかを覚えておく
             lastWasDraw = (result === 'draw');
@@ -118,7 +118,7 @@ $(function () {
     // -----------------------------------------------
     function showResult(myNumber, pcNumber) {
 
-        var result; // 判定結果をこの箱に入れて、最後に返す
+        let result; // 判定結果をこの箱に入れて、最後に返す
 
         if (myNumber === pcNumber) {
             // 同じ番号＝同じ手なので「あいこ」
@@ -187,7 +187,7 @@ $(function () {
         audio.pause();
         audio.currentTime = 0; // 頭から鳴らす（連続で鳴らすときに必要）
 
-        var playing = audio.play();
+        const playing = audio.play();
 
         // 音を鳴らせない環境でもエラーで止まらないようにする
         if (playing) {
@@ -218,7 +218,7 @@ $(function () {
             return;
         }
 
-        var voice = new SpeechSynthesisUtterance(text); // しゃべらせる内容を作る
+        const voice = new SpeechSynthesisUtterance(text); // しゃべらせる内容を作る
         voice.lang = 'ja-JP'; // 日本語で読む
         voice.rate = 1.4;     // 話す速さ（1が標準。大きいほど速い）
         voice.pitch = pitch;  // 声の高さ（1が標準。大きいほど高い）
@@ -231,12 +231,12 @@ $(function () {
     // 8. 🔊 効果音（その場で電子音を作って鳴らす）
     // -----------------------------------------------
     // Web Audio API を使うと、音声ファイルなしで「ピッ」という音を作れる。
-    var audioCtx = null; // 音を作る機械。最初はまだ作らない
+    let audioCtx = null; // 音を作る機械。最初はまだ作らない
 
     function playSound(result) {
 
         // 鳴らす音の高さ（Hz）を、結果によって変える
-        var notes;
+        let notes;
         if (result === 'win') {
             notes = [523, 659, 784];  // ド→ミ→ソ と上がる（明るい音）
         } else if (result === 'lose') {
@@ -251,7 +251,7 @@ $(function () {
         }
 
         // notes の中身を1つずつ順番に鳴らしていく
-        for (var i = 0; i < notes.length; i++) {
+        for (let i = 0; i < notes.length; i++) {
             playNote(notes[i], i * 0.13); // 0.13秒ずつ ずらして鳴らす
         }
     }
@@ -259,13 +259,13 @@ $(function () {
     // 「指定した高さの音を、指定した時間に、短く鳴らす」関数
     function playNote(frequency, delay) {
 
-        var osc = audioCtx.createOscillator(); // 音を出す部品
-        var gain = audioCtx.createGain();      // 音量を調整する部品
+        const osc = audioCtx.createOscillator(); // 音を出す部品
+        const gain = audioCtx.createGain();      // 音量を調整する部品
 
         osc.type = 'triangle';        // 音の種類（やわらかい音）
         osc.frequency.value = frequency; // 音の高さ
 
-        var start = audioCtx.currentTime + delay; // 鳴らし始める時刻
+        const start = audioCtx.currentTime + delay; // 鳴らし始める時刻
 
         // 音量を 0.3 → 0 へ下げて、「ポーン」と自然に消えるようにする
         gain.gain.setValueAtTime(0.3, start);

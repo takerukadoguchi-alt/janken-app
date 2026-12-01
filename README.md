@@ -16,7 +16,7 @@
 | --- | --- |
 | マークアップ | HTML5 |
 | スタイル | CSS3（Flexbox / グラデーション / アニメーション） |
-| スクリプト | JavaScript (ES5) |
+| スクリプト | JavaScript (ES6) |
 | ライブラリ | jQuery 2.1.3 |
 | 掛け声 | 自分で録音した音声（WAV）を `Audio` で再生 |
 | 手の読み上げ | Web Speech API（speechSynthesis） |
